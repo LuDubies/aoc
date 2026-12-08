@@ -1,5 +1,6 @@
 import System.IO
 import Debug.Trace
+
 data Bar = R | O | Y | G | B | V | U deriving (Show)
 type Barcode = [Bar]
 
@@ -20,6 +21,9 @@ main = do
         let codes = map stringToBarcode $ lines content
         let sls = map sequenceLengthForBarcode codes
         putStr $ unlines $ map show $ zip codes sls
+        putStrLn $ "Total required instructions: " ++ show (sum sls)
+        let megacode = foldl (++) [] codes
+        putStrLn $ "For the big one: " ++ (show $ sequenceLengthForBarcode megacode)
         )
 
 stringToBarcode :: String -> Barcode
@@ -51,5 +55,7 @@ every _ [] = []
 every n (x:xs) = let rest = drop (n-1) xs in
                     x : every n rest
 
-allEqual :: Eq a => [a] -> Bool
-allEqual (x:xs) = foldl (\a b -> a && b == x) True xs -- breaks for x == U
+allEqual :: Barcode -> Bool
+allEqual [] = True
+allEqual (U:xs) = allEqual xs
+allEqual (x:xs) = foldl (\a b -> a && b == x) True xs
